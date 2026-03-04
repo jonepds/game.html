@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Reis Domino Ausus</title>
+
+<script src="/socket.io/socket.io.js"></script>
+
+<style>
+body{
+  background:#0a2a66;
+  color:white;
+  font-family:Arial;
+  text-align:center;
+}
+
+#mesa{
+  min-height:120px;
+  border:2px solid white;
+  margin:10px;
+  padding:10px;
+}
+
+#chat{
+  height:150px;
+  overflow:auto;
+  border:1px solid white;
+  margin:10px;
+  padding:5px;
+  background:#06204a;
+}
+
+input{
+  padding:8px;
+  width:65%;
+  border-radius:5px;
+  border:none;
+}
+
+button{
+  padding:8px;
+  background:#1976d2;
+  color:white;
+  border:none;
+  border-radius:5px;
+}
+</style>
+</head>
+
+<body>
+
+<h2>🎲 Reis Domino Ausus</h2>
+
+<p>Sala: <span id="sala"></span></p>
+
+<div id="mesa"></div>
+
+<button onclick="jogar()">Jogar Peça</button>
+
+<h3>💬 Chat</h3>
+
+<div id="chat"></div>
+
+<input id="msg" placeholder="Digite mensagem">
+<button onclick="enviar()">Enviar</button>
+
+<script>
+const socket = io();
+
+const params = new URLSearchParams(window.location.search);
+const sala = params.get("room");
+
+document.getElementById("sala").innerText = sala;
+
+socket.emit("entrar", sala);
+
+const mesa = document.getElementById("mesa");
+const chat = document.getElementById("chat");
+
+socket.on("jogada",(d)=>{
+  mesa.innerHTML += "🁢 " + d + "<br>";
+});
+
+socket.on("chat",(m)=>{
+  chat.innerHTML += m + "<br>";
+  chat.scrollTop = chat.scrollHeight;
+});
+
+function jogar(){
+  socket.emit("jogar", sala);
+}
+
+function enviar(){
+  const m = document.getElementById("msg").value;
+
+  if(m){
+    socket.emit("chat",{sala:sala,msg:m});
+    document.getElementById("msg").value="";
+  }
+}
+</script>
+
+</body>
+</html>
